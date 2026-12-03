@@ -185,7 +185,8 @@ export function traceBeam(
     let dLocal = localDir
     if (entryInWater && prism.waterLevel > 0) {
       const outward = FACE_NORMALS[hit.faceEntry]
-      const n = { x: -outward.x, y: -outward.y } // normal toward incident side
+      // Incident side is air (outside): normal points out of the prism toward the incoming ray
+      const n = { x: outward.x, y: outward.y }
       dLocal = refractVector(dLocal, n, N_AIR, effectiveIndex(prism.waterLevel))
     }
 

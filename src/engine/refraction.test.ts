@@ -60,3 +60,30 @@ describe('traceBeam', () => {
     expect(segs[0].to.x).toBeCloseTo(50)
   })
 })
+
+describe('traceBeam geometry', () => {
+  const prism: Prism = { x: 100, y: 0, w: 40, h: 40, waterLevel: 1, rotation: 0 }
+
+  it('exit point is ahead of entry point along beam direction', () => {
+    const segs = traceBeam({ x: 0, y: 0 }, { x: 1, y: 0.15 }, [prism], 500)
+    // find entry/exit segments (the two segments inside/around prism)
+    const entry = segs[0].to
+    const exit = segs[1].to
+    expect(exit.x).toBeGreaterThan(entry.x)
+  })
+
+  it('segments do not zigzag (each segment advances along +x)', () => {
+    const segs = traceBeam({ x: 0, y: 0 }, { x: 1, y: 0.15 }, [prism], 500)
+    for (const s of segs) {
+      expect(s.to.x).toBeGreaterThan(s.from.x)
+    }
+  })
+
+  it('beam exits the prism ahead of entry for angled entry', () => {
+    const segs = traceBeam({ x: 0, y: -10 }, { x: 1, y: 0.2 }, [prism], 500)
+    const entry = segs[0].to
+    const exit = segs[1].to
+    expect(exit.x).toBeGreaterThan(entry.x)
+    expect(exit.x).toBeGreaterThan(100) // past prism center
+  })
+})
