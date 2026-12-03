@@ -1,18 +1,44 @@
 # PrismRunner
 
-A browser runner where your light beam bends through water-filled prisms to reach targets. Refraction and water flow are the core mechanic, not decoration: the more water inside a prism, the more the beam bends and slows.
+A browser runner where your light beam bends through water-filled prisms to reach targets — refraction and water flow are the core mechanic, not decoration.
 
-## Quick start
+![PrismRunner desktop](docs/screenshots/desktop.png)
+![PrismRunner mobile](docs/screenshots/mobile.png)
+
+## Why PrismRunner
+
+| Alternative | PrismRunner |
+| --- | --- |
+| Generic endless runners with no physics-driven twist | Refraction (Snell's law) and water level are the gameplay: the more water in a prism, the more the beam bends and slows |
+| Runner demos that treat light/water as decoration | Water level inside each prism changes the effective index of refraction and the beam speed — it drives the run |
+| PrismRunner-style prototypes with no engine/UI separation | Pure, DOM-free engine (`src/engine/`) with zero browser APIs; the renderer is a thin adapter |
+| Cloudflare-style runner spikes with no local-first, testable core | Local-first, seeded, fully unit-tested core (Vitest) — no backend, no paid services |
+
+## Features
+
+- Canvas-based runner with a light beam that refracts through water-filled prisms
+- Water level inside prisms affects refraction angle **and** beam speed
+- Targets light up when the beam hits them; a miss ends the run
+- Procedurally generated prism/target levels with seeded RNG (deterministic)
+- Score, combo, and distance tracking with best-run persistence (`localStorage`)
+- Pause, restart, and level-select controls
+- Pure engine module (physics, levels, scoring) decoupled from rendering
+- Unit tests for refraction, water-level physics, and scoring
+
+## Install & run
 
 ```bash
 npm install
 npm run dev      # start the dev server (Vite)
+```
+
+Open the printed local URL in a browser.
+
+```bash
 npm test         # run the unit test suite (Vitest)
 npm run build    # type-check + production build into dist/
 npm run preview  # preview the production build
 ```
-
-Open the printed local URL in a browser.
 
 ## How to play
 
@@ -33,6 +59,7 @@ src/
     rng.ts             Seeded RNG (deterministic)
     refraction.ts      Snell's law + beam tracing
     waterPhysics.ts    Water level -> effective index / speed / bend
+    beamTravel.ts      Water-dependent beam head travel along the polyline
     scoring.ts         Hit detection, combo scoring, run state
     levelGenerator.ts  Procedural seeded level generation
     persistence.ts     Best-run store (storage-agnostic)
@@ -42,7 +69,7 @@ src/
   style.css
 ```
 
-## Engine API (plugin wrapping)
+## Becoming a plugin
 
 The engine is framework-agnostic — it imports nothing from the DOM. To wrap it as a plugin, a Node CLI, or another renderer, import from `src/engine` (or the package root once published) and supply your own renderer/input adapter:
 
@@ -71,7 +98,7 @@ const result = updateRun(run, level, segments, /* distance */ 0)
 
 ## Testing
 
-`npm test` runs Vitest over `src/engine/*.test.ts` — refraction angles, water-level physics, scoring, seeded RNG determinism, level generation, and persistence. Tests are pure and fast; no browser required.
+`npm test` runs Vitest over `src/engine/*.test.ts` — refraction angles, water-level physics, scoring, seeded RNG determinism, level generation, beam travel, and persistence. Tests are pure and fast; no browser required.
 
 ## Tech
 
