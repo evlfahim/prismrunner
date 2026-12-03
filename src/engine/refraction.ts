@@ -1,4 +1,5 @@
 import type { BeamSegment, Prism, Vec2 } from './types'
+import { effectiveIndex } from './waterPhysics'
 
 /** Refractive index of air */
 export const N_AIR = 1.0
@@ -185,7 +186,7 @@ export function traceBeam(
     if (entryInWater && prism.waterLevel > 0) {
       const outward = FACE_NORMALS[hit.faceEntry]
       const n = { x: -outward.x, y: -outward.y } // normal toward incident side
-      dLocal = refractVector(dLocal, n, N_AIR, N_WATER)
+      dLocal = refractVector(dLocal, n, N_AIR, effectiveIndex(prism.waterLevel))
     }
 
     // Travel to exit using the (possibly refracted) local direction
@@ -207,7 +208,7 @@ export function traceBeam(
     if (exitInWater && prism.waterLevel > 0) {
       const outward = FACE_NORMALS[exitFace]
       const n = { x: -outward.x, y: -outward.y }
-      const dLocalOut = refractVector(dLocal, n, N_WATER, N_AIR)
+      const dLocalOut = refractVector(dLocal, n, effectiveIndex(prism.waterLevel), N_AIR)
       dWorld = rotate(dLocalOut, prism.rotation)
     }
 

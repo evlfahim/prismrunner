@@ -30,7 +30,7 @@ Core logic lives in a framework-agnostic engine package (src/engine/) with zero 
 - [x] 1. Scaffold Vite + TypeScript project with Vitest; add npm scripts for dev, test, build
 - [x] 2. Write engine types and seeded RNG; unit test determinism
 - [x] 3. Implement beam refraction through prisms (Snell's law); unit test angles
-- [ ] 4. Implement water-level physics inside prisms (level affects bend); unit test
+- [x] 4. Implement water-level physics inside prisms (level affects bend); unit test
 - [ ] 5. Implement target hit detection and run/score logic; unit test
 - [ ] 6. Implement procedural level generator with seeded RNG; unit test
 - [ ] 7. Build Canvas renderer for beam, prisms, water, targets, and HUD
