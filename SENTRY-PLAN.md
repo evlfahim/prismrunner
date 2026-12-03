@@ -38,4 +38,4 @@ Core logic lives in a framework-agnostic engine package (src/engine/) with zero 
 - [x] 9. Add score, combo, distance, and best-run persistence
 - [x] 10. Add level select and game-over/restart flow
 - [x] 11. Add README with run instructions and plugin-wrapping guide
-- [ ] 12. Final check: run tests, build, and verify the game plays locally
+- [x] 12. Final check: run tests, build, and verify the game plays locally
