@@ -54,8 +54,13 @@ import {
 
 const level = generateLevel(7)                 // deterministic, seeded
 const run = createRunState(level)
-const segments = traceBeam(level, /* runner position */ { x: 0, y: 0 })
-const result = updateRun(run, segments, /* dt */ 1 / 60)
+const segments = traceBeam(
+  /* origin */ { x: 0, y: 0 },
+  /* dir */    { x: 1, y: 0 },
+  level.prisms,
+  /* maxLength */ 4000,
+)
+const result = updateRun(run, level, segments, /* distance */ 0)
 ```
 
 - **Browser game** (this repo): `main.ts` + `CanvasRenderer`.
