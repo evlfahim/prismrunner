@@ -1,0 +1,41 @@
+# PrismRunner
+
+> A browser runner where your light beam bends through water-filled prisms to reach targets, turning refraction and water flow into the core game mechanic instead of a generic obstacle runner.
+
+Task: PrismRunner: browser runner where light bends through water-filled prisms to reach targets; better than generic runners by making light and water the mechanic #game #web _(idea from Jarvis)_
+
+## Why it is better than what exists
+- Generic endless runners with no physics-driven twist
+- Runner demos that treat light/water as decoration rather than gameplay
+- PrismRunner game prototypes with no separation between engine and UI
+- Cloudflare-style runner spikes with no local-first, testable core
+
+## Features
+- Canvas-based runner with a light beam that refracts through water-filled prisms
+- Water level inside prisms affects refraction angle and beam speed
+- Targets light up when the beam hits them; miss = run ends
+- Procedurally generated prism/target levels with seeded RNG
+- Score, combo, and distance tracking with best-run persistence
+- Pause, restart, and level-select controls
+- Pure engine module (physics, levels, scoring) decoupled from rendering for plugin reuse
+- Unit tests for refraction, water-level physics, and scoring
+
+## Stack
+TypeScript + Vite + Canvas 2D (plain web, no paid services), Vitest for tests, no backend required
+
+## Becoming a plugin
+Core logic lives in a framework-agnostic engine package (src/engine/) with zero DOM dependencies; wrap it as a browser game, a Vite plugin, or a Node CLI runner by importing the engine and supplying a renderer/input adapter
+
+## Steps
+- [ ] 1. Scaffold Vite + TypeScript project with Vitest; add npm scripts for dev, test, build
+- [ ] 2. Write engine types and seeded RNG; unit test determinism
+- [ ] 3. Implement beam refraction through prisms (Snell's law); unit test angles
+- [ ] 4. Implement water-level physics inside prisms (level affects bend); unit test
+- [ ] 5. Implement target hit detection and run/score logic; unit test
+- [ ] 6. Implement procedural level generator with seeded RNG; unit test
+- [ ] 7. Build Canvas renderer for beam, prisms, water, targets, and HUD
+- [ ] 8. Wire input (jump/move/pause/restart) and game loop
+- [ ] 9. Add score, combo, distance, and best-run persistence
+- [ ] 10. Add level select and game-over/restart flow
+- [ ] 11. Add README with run instructions and plugin-wrapping guide
+- [ ] 12. Final check: run tests, build, and verify the game plays locally
