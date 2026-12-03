@@ -294,3 +294,26 @@ code {
     border-right-color: var(--border);
   }
 }
+
+#app {
+  width: 100%;
+  max-width: none;
+  border: none;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #0b1026;
+}
+#game {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: block;
+}
+#hint {
+  text-align: center;
+  color: #8ea2d8;
+  font-size: 13px;
+  padding: 8px;
+  background: #0b1026;
+}
