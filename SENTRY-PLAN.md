@@ -27,7 +27,7 @@ TypeScript + Vite + Canvas 2D (plain web, no paid services), Vitest for tests, n
 Core logic lives in a framework-agnostic engine package (src/engine/) with zero DOM dependencies; wrap it as a browser game, a Vite plugin, or a Node CLI runner by importing the engine and supplying a renderer/input adapter
 
 ## Steps
-- [ ] 1. Scaffold Vite + TypeScript project with Vitest; add npm scripts for dev, test, build
+- [x] 1. Scaffold Vite + TypeScript project with Vitest; add npm scripts for dev, test, build
 - [ ] 2. Write engine types and seeded RNG; unit test determinism
 - [ ] 3. Implement beam refraction through prisms (Snell's law); unit test angles
 - [ ] 4. Implement water-level physics inside prisms (level affects bend); unit test
