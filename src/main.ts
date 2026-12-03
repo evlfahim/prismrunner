@@ -1,6 +1,6 @@
 import './style.css'
 import {
-  generateLevel,
+  generateLevels,
   traceBeam,
   createRunState,
   updateRun,
@@ -11,20 +11,27 @@ import {
 import type { BestRun, Level, RunState } from './engine'
 import { CanvasRenderer } from './renderer/CanvasRenderer'
 
+const LEVEL_COUNT = 5
+
 const app = document.querySelector<HTMLDivElement>('#app')
 if (app) {
   app.innerHTML = `
     <canvas id="game"></canvas>
-    <div id="hint">SPACE / ↑ jump &nbsp;•&nbsp; P pause &nbsp;•&nbsp; R restart</div>
+    <div id="overlay" class="overlay hidden"></div>
+    <div id="hint">SPACE / ↑ jump &nbsp;•&nbsp; P pause &nbsp;•&nbsp; R restart &nbsp;•&nbsp; L levels</div>
   `
 }
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')
-if (canvas) {
+const overlay = document.querySelector<HTMLDivElement>('#overlay')
+
+if (canvas && overlay) {
   const renderer = new CanvasRenderer(canvas)
+  const levels = generateLevels(LEVEL_COUNT, 7)
 
   class Game {
-    level: Level = generateLevel(7)
+    levelIndex = 0
+    level: Level = levels[0]
     runState: RunState = createRunState(this.level)
     distance = 0
     runnerY = 0
@@ -35,10 +42,17 @@ if (canvas) {
     recordedOver = false
     best: BestRun
     store: BestRunStore
+    mode: 'menu' | 'playing' = 'menu'
 
     constructor() {
       this.store = new BestRunStore(typeof localStorage !== 'undefined' ? localStorage : null)
       this.best = this.store.load()
+    }
+
+    selectLevel(i: number): void {
+      this.levelIndex = ((i % LEVEL_COUNT) + LEVEL_COUNT) % LEVEL_COUNT
+      this.level = levels[this.levelIndex]
+      this.reset()
     }
 
     reset(): void {
@@ -55,7 +69,20 @@ if (canvas) {
       this.recordedOver = false
     }
 
+    start(): void {
+      this.mode = 'playing'
+      this.reset()
+      this.renderOverlay()
+    }
+
+    showMenu(): void {
+      this.mode = 'menu'
+      this.reset()
+      this.renderOverlay()
+    }
+
     jump(): void {
+      if (this.mode === 'menu') { this.start(); return }
       if (this.runState.status !== 'running') return
       if (!this.jumping) {
         this.jumping = true
@@ -64,22 +91,65 @@ if (canvas) {
     }
 
     togglePause(): void {
+      if (this.mode !== 'playing') return
       if (this.runState.status === 'running') this.runState = { ...this.runState, status: 'paused' }
       else if (this.runState.status === 'paused') this.runState = { ...this.runState, status: 'running' }
+      this.renderOverlay()
     }
 
     restart(): void {
+      if (this.mode === 'menu') { this.start(); return }
       this.reset()
+      this.renderOverlay()
+    }
+
+    renderOverlay(): void {
+      if (this.mode === 'menu') {
+        overlay!.classList.remove('hidden')
+        overlay!.innerHTML = `
+          <div class="panel">
+            <h1>PrismRunner</h1>
+            <p class="sub">Bend the light. Reach the targets.</p>
+            <div class="levels">
+              ${levels.map((lv, i) => `<button class="level-btn" data-i="${i}"><span class="lv-num">${i + 1}</span><span class="lv-meta">${lv.targets.length} targets</span></button>`).join('')}
+            </div>
+            <p class="hint-line">Press <b>Space</b> to start &nbsp;•&nbsp; <b>1–${LEVEL_COUNT}</b> pick level</p>
+          </div>`
+        overlay!.querySelectorAll<HTMLButtonElement>('.level-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            this.selectLevel(Number(btn.dataset.i))
+            this.start()
+          })
+        })
+        return
+      }
+      if (this.runState.status === 'over') {
+        overlay!.classList.remove('hidden')
+        overlay!.innerHTML = `
+          <div class="panel">
+            <h2>Run Over</h2>
+            <div class="stats">
+              <div><span>Score</span><b>${this.runState.score}</b></div>
+              <div><span>Distance</span><b>${Math.round(this.runState.distance)}m</b></div>
+              <div><span>Best combo</span><b>x${this.runState.bestCombo}</b></div>
+              <div><span>Targets</span><b>${this.runState.targetsHit}/${this.runState.targetsTotal}</b></div>
+            </div>
+            <p class="hint-line"><b>R</b> restart &nbsp;•&nbsp; <b>L</b> level select</p>
+          </div>`
+        overlay!.querySelectorAll<HTMLButtonElement>('.level-btn').forEach(() => {})
+        return
+      }
+      overlay!.classList.add('hidden')
+      overlay!.innerHTML = ''
     }
 
     frame(now: number): void {
       const dt = Math.min(0.05, (now - this.last) / 1000)
       this.last = now
 
-      if (this.runState.status === 'running') {
+      if (this.mode === 'playing' && this.runState.status === 'running') {
         this.distance += 140 * dt
 
-        // Runner jump physics
         if (this.jumping) {
           this.runnerVy += DEFAULT_CONFIG.gravity * dt
           this.runnerY += this.runnerVy * dt
@@ -102,7 +172,7 @@ if (canvas) {
             bestCombo: this.runState.bestCombo,
             targetsHit: this.runState.targetsHit,
           })
-          this.overTimer = window.setTimeout(() => this.reset(), 1600)
+          this.renderOverlay()
         }
         renderer.render({
           level: this.level,
@@ -130,6 +200,7 @@ if (canvas) {
   }
 
   const game = new Game()
+  game.renderOverlay()
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -139,6 +210,15 @@ if (canvas) {
       game.togglePause()
     } else if (e.code === 'KeyR') {
       game.restart()
+    } else if (e.code === 'KeyL') {
+      if (game.mode === 'playing') game.showMenu()
+      else game.start()
+    } else if (/^Digit[1-5]$/.test(e.code)) {
+      const i = Number(e.code.slice(5)) - 1
+      if (game.mode === 'menu') {
+        game.selectLevel(i)
+        game.start()
+      }
     }
   })
 
