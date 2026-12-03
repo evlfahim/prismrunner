@@ -34,7 +34,7 @@ Core logic lives in a framework-agnostic engine package (src/engine/) with zero 
 - [x] 5. Implement target hit detection and run/score logic; unit test
 - [x] 6. Implement procedural level generator with seeded RNG; unit test
 - [x] 7. Build Canvas renderer for beam, prisms, water, targets, and HUD
-- [ ] 8. Wire input (jump/move/pause/restart) and game loop
+- [x] 8. Wire input (jump/move/pause/restart) and game loop
 - [ ] 9. Add score, combo, distance, and best-run persistence
 - [ ] 10. Add level select and game-over/restart flow
 - [ ] 11. Add README with run instructions and plugin-wrapping guide
