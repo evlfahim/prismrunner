@@ -10,7 +10,7 @@ import {
   beamPolylineAt,
   beamTravelTime,
 } from './engine'
-import type { BestRun, Level, RunState } from './engine'
+import type { BeamSegment, BestRun, Level, RunState } from './engine'
 import { CanvasRenderer } from './renderer/CanvasRenderer'
 
 const LEVEL_COUNT = 5
@@ -46,6 +46,7 @@ if (canvas && overlay) {
     best: BestRun
     store: BestRunStore
     mode: 'menu' | 'playing' = 'menu'
+    cachedSegments: BeamSegment[] = []
 
     constructor() {
       this.store = new BestRunStore(typeof localStorage !== 'undefined' ? localStorage : null)
@@ -71,6 +72,7 @@ if (canvas && overlay) {
         this.overTimer = null
       }
       this.recordedOver = false
+      this.cachedSegments = []
     }
 
     start(): void {
@@ -140,7 +142,6 @@ if (canvas && overlay) {
             </div>
             <p class="hint-line"><b>R</b> restart &nbsp;•&nbsp; <b>L</b> level select</p>
           </div>`
-        overlay!.querySelectorAll<HTMLButtonElement>('.level-btn').forEach(() => {})
         return
       }
       overlay!.classList.add('hidden')
@@ -182,6 +183,7 @@ if (canvas && overlay) {
           })
           this.renderOverlay()
         }
+        this.cachedSegments = segments
         renderer.render({
           level: this.level,
           segments,
@@ -191,10 +193,15 @@ if (canvas && overlay) {
           best: this.best,
         })
       } else {
-        const origin = { x: this.distance, y: this.runnerY }
-        const dir = { x: 1, y: 0 }
-        const traced = traceBeam(origin, dir, this.level.prisms, 4000)
-        const segments = beamPolylineAt(traced, this.level.prisms, DEFAULT_CONFIG, this.beamTime)
+        // Paused / menu / game-over: no per-frame updates, reuse cached beam
+        let segments = this.cachedSegments
+        if (segments.length === 0) {
+          const origin = { x: this.distance, y: this.runnerY }
+          const dir = { x: 1, y: 0 }
+          const traced = traceBeam(origin, dir, this.level.prisms, 4000)
+          segments = beamPolylineAt(traced, this.level.prisms, DEFAULT_CONFIG, this.beamTime)
+          this.cachedSegments = segments
+        }
         renderer.render({
           level: this.level,
           segments,

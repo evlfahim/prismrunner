@@ -91,7 +91,7 @@ export class CanvasRenderer {
     for (const target of level.targets) {
       const sx = toScreenX(target.x)
       if (sx < -100 || sx > w + 100) continue
-      this.drawTarget(target.x, target.y, target.radius, target.hit, sx, toScreenY(target.y), time)
+      this.drawTarget(target.radius, target.hit, sx, toScreenY(target.y), time)
     }
 
     // Beam
@@ -122,7 +122,7 @@ export class CanvasRenderer {
       ctx.restore()
     }
 
-    this.drawHud(runState, w, h, frame.best)
+    this.drawHud(runState, w, frame.best)
   }
 
   private strokePolyline(
@@ -208,8 +208,6 @@ export class CanvasRenderer {
   }
 
   private drawTarget(
-    _wx: number,
-    _wy: number,
     radius: number,
     hit: boolean,
     sx: number,
@@ -253,7 +251,7 @@ export class CanvasRenderer {
     ctx.restore()
   }
 
-  private drawHud(runState: RunState, w: number, _h: number, best?: BestRun): void {
+  private drawHud(runState: RunState, w: number, best?: BestRun): void {
     const ctx = this.ctx
     ctx.save()
 

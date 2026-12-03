@@ -42,4 +42,4 @@ Core logic lives in a framework-agnostic engine package (src/engine/) with zero 
 - [x] 13. Fix traceBeam normal orientation and add segment-geometry assertions (exit ahead of entry, no zigzag).
 - [x] 14. Correct the README engine-API example to the real traceBeam/updateRun signatures and verify it by importing the engine.
 - [x] 15. Wire waterPhysics.waterSpeed into beam travel/game-loop timing or remove the unused water-speed promise.
-- [ ] 16. Remove dead code (unused water helpers, no-op forEach, unused drawTarget params) and stop per-frame updates after game over.
+- [x] 16. Remove dead code (unused water helpers, no-op forEach, unused drawTarget params) and stop per-frame updates after game over.

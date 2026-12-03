@@ -1,5 +1,5 @@
 import type { GameConfig, Prism } from './types'
-import { N_AIR, N_WATER, refractAngle } from './refraction'
+import { N_AIR, N_WATER } from './refraction'
 
 /**
  * Water-level physics inside prisms.
@@ -21,19 +21,9 @@ export function waterSpeed(waterLevel: number, config: GameConfig): number {
   return config.baseBeamSpeed + (config.beamSpeed - config.baseBeamSpeed) * t
 }
 
-/** Refracted angle inside a prism, accounting for partial fill. */
-export function waterBendAngle(incidentAngle: number, waterLevel: number): number | null {
-  return refractAngle(incidentAngle, N_AIR, effectiveIndex(waterLevel))
-}
-
 /** Local-space y of the water surface inside a prism (local coords, origin at center). */
 export function waterSurfaceY(prism: Prism): number {
   return prism.h / 2 - clamp01(prism.waterLevel) * prism.h
-}
-
-/** Whether a local-space point is inside the water region of the prism. */
-export function isInWater(prism: Prism, localY: number): boolean {
-  return clamp01(prism.waterLevel) > 0 && localY >= waterSurfaceY(prism)
 }
 
 function clamp01(v: number): number {
