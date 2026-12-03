@@ -7,6 +7,8 @@ import {
   resetTargets,
   DEFAULT_CONFIG,
   BestRunStore,
+  beamPolylineAt,
+  beamTravelTime,
 } from './engine'
 import type { BestRun, Level, RunState } from './engine'
 import { CanvasRenderer } from './renderer/CanvasRenderer'
@@ -34,6 +36,7 @@ if (canvas && overlay) {
     level: Level = levels[0]
     runState: RunState = createRunState(this.level)
     distance = 0
+    beamTime = 0
     runnerY = 0
     runnerVy = 0
     jumping = false
@@ -59,6 +62,7 @@ if (canvas && overlay) {
       resetTargets(this.level)
       this.runState = createRunState(this.level)
       this.distance = 0
+      this.beamTime = 0
       this.runnerY = 0
       this.runnerVy = 0
       this.jumping = false
@@ -149,6 +153,7 @@ if (canvas && overlay) {
 
       if (this.mode === 'playing' && this.runState.status === 'running') {
         this.distance += 140 * dt
+        this.beamTime += dt
 
         if (this.jumping) {
           this.runnerVy += DEFAULT_CONFIG.gravity * dt
@@ -162,7 +167,10 @@ if (canvas && overlay) {
 
         const origin = { x: this.distance, y: this.runnerY }
         const dir = { x: 1, y: 0 }
-        const segments = traceBeam(origin, dir, this.level.prisms, 4000)
+        const traced = traceBeam(origin, dir, this.level.prisms, 4000)
+        const totalTime = beamTravelTime(traced, this.level.prisms, DEFAULT_CONFIG)
+        if (this.beamTime >= totalTime) this.beamTime = 0
+        const segments = beamPolylineAt(traced, this.level.prisms, DEFAULT_CONFIG, this.beamTime)
         this.runState = updateRun(this.runState, this.level, segments, this.distance)
         if (this.runState.status === 'over' && !this.recordedOver) {
           this.recordedOver = true
@@ -185,7 +193,8 @@ if (canvas && overlay) {
       } else {
         const origin = { x: this.distance, y: this.runnerY }
         const dir = { x: 1, y: 0 }
-        const segments = traceBeam(origin, dir, this.level.prisms, 4000)
+        const traced = traceBeam(origin, dir, this.level.prisms, 4000)
+        const segments = beamPolylineAt(traced, this.level.prisms, DEFAULT_CONFIG, this.beamTime)
         renderer.render({
           level: this.level,
           segments,
