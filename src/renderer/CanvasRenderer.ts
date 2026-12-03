@@ -1,4 +1,4 @@
-import type { BeamSegment, Level, Prism, RunState } from '../engine'
+import type { BeamSegment, BestRun, Level, Prism, RunState } from '../engine'
 import { waterSurfaceY } from '../engine'
 
 export interface RenderFrame {
@@ -9,6 +9,8 @@ export interface RenderFrame {
   cameraX: number
   /** Elapsed time in seconds (for animation) */
   time: number
+  /** Best-run record to display in the HUD */
+  best?: BestRun
 }
 
 const WORLD_SCALE = 1 // world units == CSS pixels at scale 1
@@ -120,7 +122,7 @@ export class CanvasRenderer {
       ctx.restore()
     }
 
-    this.drawHud(runState, w, h)
+    this.drawHud(runState, w, h, frame.best)
   }
 
   private strokePolyline(
@@ -251,7 +253,7 @@ export class CanvasRenderer {
     ctx.restore()
   }
 
-  private drawHud(runState: RunState, w: number, _h: number): void {
+  private drawHud(runState: RunState, w: number, _h: number, best?: BestRun): void {
     const ctx = this.ctx
     ctx.save()
 
@@ -282,6 +284,14 @@ export class CanvasRenderer {
     ctx.fillStyle = '#e8f0ff'
     ctx.fillText(`${Math.floor(runState.distance)}m`, 250, 18)
     ctx.fillText(`${runState.targetsHit}/${runState.targetsTotal}`, 250, 40)
+
+    if (best) {
+      ctx.textAlign = 'left'
+      ctx.font = '600 12px system-ui, sans-serif'
+      ctx.fillStyle = '#8ea2d8'
+      ctx.fillText(`BEST ${best.score}`, 340, 18)
+      ctx.fillText(`BEST COMBO x${best.bestCombo}`, 340, 40)
+    }
 
     // Status badge
     ctx.textAlign = 'right'

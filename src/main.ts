@@ -6,8 +6,9 @@ import {
   updateRun,
   resetTargets,
   DEFAULT_CONFIG,
+  BestRunStore,
 } from './engine'
-import type { Level, RunState } from './engine'
+import type { BestRun, Level, RunState } from './engine'
 import { CanvasRenderer } from './renderer/CanvasRenderer'
 
 const app = document.querySelector<HTMLDivElement>('#app')
@@ -31,6 +32,14 @@ if (canvas) {
     jumping = false
     last = performance.now()
     overTimer: number | null = null
+    recordedOver = false
+    best: BestRun
+    store: BestRunStore
+
+    constructor() {
+      this.store = new BestRunStore(typeof localStorage !== 'undefined' ? localStorage : null)
+      this.best = this.store.load()
+    }
 
     reset(): void {
       resetTargets(this.level)
@@ -43,6 +52,7 @@ if (canvas) {
         clearTimeout(this.overTimer)
         this.overTimer = null
       }
+      this.recordedOver = false
     }
 
     jump(): void {
@@ -84,7 +94,14 @@ if (canvas) {
         const dir = { x: 1, y: 0 }
         const segments = traceBeam(origin, dir, this.level.prisms, 4000)
         this.runState = updateRun(this.runState, this.level, segments, this.distance)
-        if (this.runState.status === 'over') {
+        if (this.runState.status === 'over' && !this.recordedOver) {
+          this.recordedOver = true
+          this.best = this.store.recordRun({
+            score: this.runState.score,
+            distance: this.runState.distance,
+            bestCombo: this.runState.bestCombo,
+            targetsHit: this.runState.targetsHit,
+          })
           this.overTimer = window.setTimeout(() => this.reset(), 1600)
         }
         renderer.render({
@@ -93,6 +110,7 @@ if (canvas) {
           runState: this.runState,
           cameraX: this.distance - 80,
           time: now / 1000,
+          best: this.best,
         })
       } else {
         const origin = { x: this.distance, y: this.runnerY }
@@ -104,6 +122,7 @@ if (canvas) {
           runState: this.runState,
           cameraX: this.distance - 80,
           time: now / 1000,
+          best: this.best,
         })
       }
       requestAnimationFrame((t) => this.frame(t))
